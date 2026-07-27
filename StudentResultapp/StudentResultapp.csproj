@@ -8,6 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Views\ResultViewModel\**" />
+    <Content Remove="Views\ResultViewModel\**" />
+    <EmbeddedResource Remove="Views\ResultViewModel\**" />
+    <None Remove="Views\ResultViewModel\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.9" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.9" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.9" />
@@ -20,7 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Views\ResultViewModel\" />
+    <Folder Include="Views\Result\" />
   </ItemGroup>
 
 </Project>

@@ -1,9 +1,9 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using StudentResultapp.Models;
 using StudentResultapp.Data;
 using StudentResultapp.Entities;
+using StudentResultapp.Models;
 
 public class StudentController : Controller
 {
@@ -14,7 +14,7 @@ public class StudentController : Controller
         _context = context;
     }
 
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
         return View(await _context.Students.ToListAsync());
     }
@@ -40,7 +40,7 @@ public class StudentController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create( StudentViewModel studentviewmodel)
+    public async Task<IActionResult> Create(StudentViewModel studentviewmodel)
     {
         if (ModelState.IsValid)
         {
@@ -50,10 +50,10 @@ public class StudentController : Controller
                 StudentName = studentviewmodel.StudentName,
                 StudentEmail = studentviewmodel.StudentEmail,
                 EnrollmentDate = studentviewmodel.EnrollmentDate,
-                DepartmentId=studentviewmodel.DepartmentId,
+                DepartmentId = studentviewmodel.DepartmentId,
 
             };
-            
+
             _context.Students.Add(student);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
@@ -86,7 +86,7 @@ public class StudentController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(StudentViewModel studentviewmodel)
     {
-         var data = await _context.Students.FirstOrDefaultAsync(s => s.StudentId == studentviewmodel.StudentId);
+        var data = await _context.Students.FirstOrDefaultAsync(s => s.StudentId == studentviewmodel.StudentId);
         if (data == null)
         {
             return NotFound();
@@ -138,11 +138,12 @@ public class StudentController : Controller
         return View(studentviewmodel);
     }
 
-    [HttpPost, ActionName("Delete")]
+    [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? id)
+    public async Task<IActionResult> Delete(Student std)
     {
-        var studentviewmodel = await _context.Students.FindAsync(id);
+        var studentviewmodel = await _context.Students.FirstOrDefaultAsync(s => s.StudentId == std.StudentId);
+
         if (studentviewmodel != null)
         {
             _context.Students.Remove(studentviewmodel);

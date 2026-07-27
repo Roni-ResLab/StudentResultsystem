@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using StudentResultapp.Data;
-using StudentResultapp.Entities;
 using StudentResultapp.Models;
 
 namespace StudentResultapp.Controllers
@@ -17,37 +16,31 @@ namespace StudentResultapp.Controllers
         }
 
         // Display Result List
-        public async Task <IActionResult> Index()
+        public async Task<IActionResult> Index()
         {
-            var results = _context.Results
-                .Include(r => r.Student)
-                .Select(r => new ResultViewModel
-                {
-                    ResultId = r.ResultId,
-                    Subject = r.subject,
-                    Marks = r.Marks,
-                    StudentId = r.StudentId
-                }).ToList();
+            var results = await _context.Results.Include(x => x.Student).ToListAsync();
 
-            return View(await _context.Results.ToListAsync());
+            return View(results);
         }
 
         // Create GET
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            ViewBag.Students = new SelectList(_context.Students, "StudentId", "StudentName");
+            var result = new ResultViewModel();
 
-            return View();
+            ViewBag.Students = new SelectList(await _context.Students.ToListAsync(), "StudentId", "StudentName");
+
+            return View(result);
         }
 
         // Create POST
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(ResultViewModel model)
+        public async Task<IActionResult> Create(ResultViewModel model)
         {
             if (ModelState.IsValid)
             {
-                Result result = new Result()
+                var result = new Entities.Result()
                 {
                     subject = model.Subject,
                     Marks = model.Marks,
@@ -55,50 +48,41 @@ namespace StudentResultapp.Controllers
                 };
 
                 _context.Results.Add(result);
-                _context.SaveChanges();
+                await _context.SaveChangesAsync();
 
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewBag.Students = new SelectList(_context.Students, "StudentId", "StudentName");
+            ViewBag.Students = new SelectList(_context.Students, "StudentId", "StudentName", model.StudentId);
 
             return View(model);
         }
 
 
-        public IActionResult Details(int id)
+        public async Task<IActionResult> Details(int id)
         {
-            var result = _context.Results
+            var result = await _context.Results
                 .Include(r => r.Student)
-                .FirstOrDefault(r => r.ResultId == id);
+                .FirstOrDefaultAsync(r => r.ResultId == id);
 
             if (result == null)
             {
                 return NotFound();
             }
 
-            ResultViewModel model = new ResultViewModel
-            {
-                ResultId = result.ResultId,
-                Subject = result.subject,
-                Marks = result.Marks,
-                StudentId = result.StudentId
-            };
-
-            ViewBag.StudentName = result.Student.StudentName;
-
-            return View(model);
+            return View(result);
         }
-        public IActionResult Edit(int id)
+
+        public async Task<IActionResult> Edit(int id)
         {
-            var result = _context.Results.Find(id);
+            var result = await _context.Results.FirstOrDefaultAsync(s => s.ResultId == id);
 
             if (result == null)
             {
                 return NotFound();
             }
 
-            ResultViewModel model = new ResultViewModel
+            ResultViewModel model = new()
             {
                 ResultId = result.ResultId,
                 Subject = result.subject,
@@ -106,7 +90,7 @@ namespace StudentResultapp.Controllers
                 StudentId = result.StudentId
             };
 
-            ViewBag.Students = new SelectList(_context.Students,
+            ViewBag.Students = new SelectList(await _context.Students.ToListAsync(),
                                               "StudentId",
                                               "StudentName",
                                               model.StudentId);
@@ -116,11 +100,11 @@ namespace StudentResultapp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(ResultViewModel model)
+        public async Task<IActionResult> Edit(ResultViewModel model)
         {
             if (ModelState.IsValid)
             {
-                var result = _context.Results.Find(model.ResultId);
+                var result = await _context.Results.FirstOrDefaultAsync(r => r.ResultId == model.ResultId);
 
                 if (result == null)
                 {
@@ -131,23 +115,25 @@ namespace StudentResultapp.Controllers
                 result.Marks = model.Marks;
                 result.StudentId = model.StudentId;
 
-                _context.SaveChanges();
+                _context.Results.Update(result);
+                await _context.SaveChangesAsync();
 
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewBag.Students = new SelectList(_context.Students,
+            ViewBag.Students = new SelectList(await _context.Students.ToListAsync(),
                                               "StudentId",
                                               "StudentName",
                                               model.StudentId);
 
             return View(model);
         }
-        public IActionResult Delete(int id)
+
+        public async Task<IActionResult> Delete(int id)
         {
-            var result = _context.Results
+            var result = await _context.Results
                 .Include(r => r.Student)
-                .FirstOrDefault(r => r.ResultId == id);
+                .FirstOrDefaultAsync(r => r.ResultId == id);
 
             if (result == null)
             {
@@ -156,16 +142,17 @@ namespace StudentResultapp.Controllers
 
             return View(result);
         }
-        [HttpPost, ActionName("Delete")]
+
+        [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(int id)
+        public async Task<IActionResult> Delete(Entities.Result res)
         {
-            var result = _context.Results.Find(id);
+            var result = await _context.Results.FirstOrDefaultAsync(r => r.ResultId == res.ResultId);
 
             if (result != null)
             {
                 _context.Results.Remove(result);
-                _context.SaveChanges();
+                await _context.SaveChangesAsync();
             }
 
             return RedirectToAction(nameof(Index));

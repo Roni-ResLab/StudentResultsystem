@@ -1,4 +1,4 @@
-@model IEnumerable<StudentResultapp.Models.ResultViewModel>
+@model IEnumerable<StudentResultapp.Entities.Result>
 
 @{
     ViewData["Title"] = "Index";
@@ -13,13 +13,16 @@
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.Subject)
+                @Html.DisplayNameFor(model => model.subject)
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.Marks)
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.StudentId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Student.StudentName)
             </th>
             <th></th>
         </tr>
@@ -28,13 +31,16 @@
 @foreach (var item in Model) {
         <tr>
             <td>
-                @Html.DisplayFor(model => item.Subject)
+                @Html.DisplayFor(model => item.subject)
             </td>
             <td>
                 @Html.DisplayFor(model => item.Marks)
             </td>
             <td>
                 @Html.DisplayFor(model => item.StudentId)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Student.StudentName)
             </td>
             <td>
                 <a asp-action="Edit" asp-route-id="@item.ResultId">Edit</a> |

@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using StudentResultapp.Data;
-using StudentResultapp.Models;
-using StudentResultapp.Entities;
 using Microsoft.EntityFrameworkCore;
+using StudentResultapp.Data;
+using StudentResultapp.Entities;
+using StudentResultapp.Models;
 
 namespace StudentResultapp.Controllers
 {
@@ -13,7 +13,7 @@ namespace StudentResultapp.Controllers
         {
             _context = context;
         }
-        public async Task <IActionResult> Index()
+        public async Task<IActionResult> Index()
         {
 
             return View(await _context.Depertments.ToListAsync());
@@ -74,7 +74,7 @@ namespace StudentResultapp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int? id,DepertmentViewModel depertmentviewmodel)
+        public async Task<IActionResult> Edit(int? id, DepertmentViewModel depertmentviewmodel)
         {
             if (id != depertmentviewmodel.DepertmentId)
             {
@@ -121,11 +121,12 @@ namespace StudentResultapp.Controllers
             return View(depertmentviewmodel);
         }
 
-        [HttpPost, ActionName("Delete")]
+        [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int? id)
+        public async Task<IActionResult> Delete(Depertment dept)
         {
-            var depertmentviewmodel = await _context.Depertments.FindAsync(id);
+            var depertmentviewmodel = await _context.Depertments.FirstOrDefaultAsync(d => d.DepertmentId == dept.DepertmentId);
+
             if (depertmentviewmodel != null)
             {
                 _context.Depertments.Remove(depertmentviewmodel);
